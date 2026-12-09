@@ -1,0 +1,23 @@
+{
+  "_descripcion": "Salida esperada del agente multimodal para imagenes/placa_compania_de_jesus.png. Texto de la placa verificado visualmente.",
+  "lugar_identificado": "Iglesia de la Compañía de Jesús",
+  "texto_visible": [
+    "IGLESIA DE LA COMPAÑÍA DE JESÚS",
+    "Construida entre 1605 y 1765",
+    "Arte barroco quiteño",
+    "Centro Histórico de Quito",
+    "Patrimonio Cultural de la Humanidad"
+  ],
+  "anio_inicio": 1605,
+  "anio_fin": 1765,
+  "estilo": "barroco quiteño",
+  "confianza": "alta",
+  "ficha_esperada": {
+    "id": "ATR-085",
+    "nombre": "Iglesia Compañía de Jesús",
+    "lat": -0.220921,
+    "lon": -78.513659,
+    "horario": "Lunes a jueves de 9:30 a 18h30, Viernes de 9h30 a 17:30, Sábados y feriados de 9:30 a 16:00 y Domingos de 12:30 a 16:15."
+  },
+  "como_se_usa": "El multimodal solo devuelve el nombre; el orquestador lo busca en la colección de lugares para obtener coordenadas y horario, y recalcula con planificar_itinerario (tipo=iglesia, 30 min, USD 5,00)."
+}

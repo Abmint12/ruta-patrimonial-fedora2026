@@ -1,0 +1,197 @@
+{
+  "_descripcion": "Escenario principal del enunciado (sección 5). Los valores de 'interes' son ILUSTRATIVOS, no son similitud coseno real: sirven para probar la tool de rutas sin depender del RAG. duracion_min y costo_entrada_usd salen de la guía operativa (secciones 3 y 4). horario y coordenadas son copia exacta de las fichas.",
+  "gustos_turista": "historia colonial, arte religioso, comida típica; no le interesan los teatros",
+  "inicio": {
+    "nombre": "Plaza Grande",
+    "lat": -0.219922,
+    "lon": -78.512084
+  },
+  "hora_inicio": "10:00",
+  "minutos_disponibles": 240,
+  "fecha": "2026-12-09",
+  "dia_semana": "miércoles",
+  "variantes": {
+    "lunes": {
+      "fecha": "2026-12-14",
+      "esperado": "El itinerario cambia: museos cerrados; priorizar iglesias, plazas y mercados (guía, sección 8)"
+    }
+  },
+  "nota_placa": "La Compañía de Jesús (ATR-085) NO está en la lista a propósito: se agrega después, con la foto de la placa (ver lugar_placa_ejemplo.json), para probar el reajuste.",
+  "candidatos": [
+    {
+      "id": "ATR-094",
+      "nombre": "Convento de San Francisco",
+      "tipo": "iglesia",
+      "lat": -0.220507,
+      "lon": -78.515126,
+      "interes": 0.74,
+      "duracion_min": 30,
+      "costo_entrada_usd": 5.0,
+      "horario": "Lunes a Domingo 7:00 a 17:00"
+    },
+    {
+      "id": "ATR-091",
+      "nombre": "Catedral Metropolitana de Quito",
+      "tipo": "iglesia",
+      "lat": -0.220456,
+      "lon": -78.512573,
+      "interes": 0.7,
+      "duracion_min": 30,
+      "costo_entrada_usd": 0.0,
+      "horario": "Lunes a Sábado: 09:30 a 17:00",
+      "_nota": "Catedral en horario de culto: gratis (guía, sección 4)"
+    },
+    {
+      "id": "ATR-099",
+      "nombre": "Iglesia de Santo Domingo",
+      "tipo": "iglesia",
+      "lat": -0.223761,
+      "lon": -78.512482,
+      "interes": 0.66,
+      "duracion_min": 30,
+      "costo_entrada_usd": 5.0,
+      "horario": "Lunes a Domingo de 07:00 a 17:00"
+    },
+    {
+      "id": "ATR-092",
+      "nombre": "Iglesia de la Merced",
+      "tipo": "iglesia",
+      "lat": -0.218276,
+      "lon": -78.513746,
+      "interes": 0.61,
+      "duracion_min": 30,
+      "costo_entrada_usd": 5.0,
+      "horario": "Lunes a sábado de 9:00 a 18:00"
+    },
+    {
+      "id": "ATR-024",
+      "nombre": "Casa Museo María Augusta Urrutia",
+      "tipo": "museo_pequeno",
+      "lat": -0.221539,
+      "lon": -78.513907,
+      "interes": 0.58,
+      "duracion_min": 40,
+      "costo_entrada_usd": 3.0,
+      "horario": "Martes a sábado de 10:00 a 16:00"
+    },
+    {
+      "id": "ATR-130",
+      "nombre": "Mercado Central de Quito",
+      "tipo": "mercado",
+      "lat": -0.219903,
+      "lon": -78.507061,
+      "interes": 0.55,
+      "duracion_min": 45,
+      "costo_entrada_usd": 0.0,
+      "horario": "de lunes a sabado 7:00 a 17:00 y domingo hasta las 13h00",
+      "_nota": "Incluye un plato típico; candidato natural para el almuerzo"
+    },
+    {
+      "id": "ATR-131",
+      "nombre": "Mercado de San Francisco",
+      "tipo": "mercado",
+      "lat": -0.219914,
+      "lon": -78.51875,
+      "interes": 0.48,
+      "duracion_min": 45,
+      "costo_entrada_usd": 0.0,
+      "horario": "de lunes a sabado 7:00 a 17:00 y domingo hasta las 13h00",
+      "_nota": "Alternativa de almuerzo"
+    },
+    {
+      "id": "ATR-004",
+      "nombre": "Centro Cultural Metropolitano",
+      "tipo": "museo_grande",
+      "lat": -0.2202,
+      "lon": -78.513243,
+      "interes": 0.52,
+      "duracion_min": 75,
+      "costo_entrada_usd": 4.0,
+      "horario": "Miércoles a viernes 09:00 a 16:00 último ingreso 15:30 Sábados y domingos, de 10:00 a 17:00 último ingreso 16:30",
+      "_nota": "Horario con 'último ingreso': la tool debe respetarlo"
+    },
+    {
+      "id": "ATR-018",
+      "nombre": "Museo de La Ciudad",
+      "tipo": "museo_grande",
+      "lat": -0.222818,
+      "lon": -78.515018,
+      "interes": 0.5,
+      "duracion_min": 75,
+      "costo_entrada_usd": 4.0,
+      "horario": "De miércoles a viernes de 08:00 a 16:30 , sábados y domingos de 09:30 a 17:30"
+    },
+    {
+      "id": "ATR-211",
+      "nombre": "Museo Casa del Alabado",
+      "tipo": "museo_grande",
+      "lat": -0.221355,
+      "lon": -78.515879,
+      "interes": 0.47,
+      "duracion_min": 75,
+      "costo_entrada_usd": 4.0,
+      "horario": "Miércoles a domingo 9h00 a 17h00 Lunes y martes bajo reserva",
+      "_nota": "Lunes y martes solo bajo reserva: debe descartarse esos días"
+    },
+    {
+      "id": "ATR-009",
+      "nombre": "Museo Alberto Mena Caamaño",
+      "tipo": "museo_grande",
+      "lat": -0.219876,
+      "lon": -78.513271,
+      "interes": 0.45,
+      "duracion_min": 75,
+      "costo_entrada_usd": 4.0,
+      "horario": "Martes a sábado 9:00 a 17:30 Domingo 10:00 a 16:00",
+      "_nota": "Cierra los lunes"
+    },
+    {
+      "id": "ATR-016",
+      "nombre": "Casa Museo Manuela Sáenz",
+      "tipo": "museo_pequeno",
+      "lat": -0.22281,
+      "lon": -78.510497,
+      "interes": 0.44,
+      "duracion_min": 40,
+      "costo_entrada_usd": 3.0,
+      "horario": "Miércoles a domingo 10:00 a 17:00",
+      "_nota": "Cierra lunes y martes"
+    },
+    {
+      "id": "ATR-051",
+      "nombre": "Basílica del Voto Nacional",
+      "tipo": "basilica",
+      "lat": -0.2148,
+      "lon": -78.507397,
+      "interes": 0.42,
+      "duracion_min": 60,
+      "costo_entrada_usd": 3.0,
+      "horario": "Torres Lunes a domingo 09:00 a 17:00 Iglesia - Lunes a domingo: 07:00 a 19:00.",
+      "_nota": "Torres: 60 min; la pendiente afecta la velocidad a pie"
+    },
+    {
+      "id": "ATR-008",
+      "nombre": "Monumento Virgen de El Panecillo",
+      "tipo": "panecillo",
+      "lat": -0.228978,
+      "lon": -78.518652,
+      "interes": 0.4,
+      "duracion_min": 45,
+      "costo_entrada_usd": 0.0,
+      "horario": "Lunes a miércoles 09:00 a 17:00 Jueves a domingo 09:00 a 21:00",
+      "_nota": "Solo en taxi desde Plaza de Santo Domingo (10 min, USD 3,00 por trayecto)"
+    },
+    {
+      "id": "ATR-037",
+      "nombre": "Teatro Bolívar",
+      "tipo": "otro",
+      "lat": -0.221479,
+      "lon": -78.511015,
+      "interes": 0.12,
+      "duracion_min": null,
+      "costo_entrada_usd": 0.0,
+      "horario": "Lunes a sábado 09:00 a 18:00",
+      "_nota": "Teatro: interés < 0,35 (no se recomienda). Sin duración en la guía: debe descartarse por interés, no fallar"
+    }
+  ]
+}

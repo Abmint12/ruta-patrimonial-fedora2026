@@ -1,0 +1,49 @@
+
+# API Keys y variables de entorno
+.env
+.env.*
+!.env.example
+
+# Entornos virtuales de Python
+.venv/
+venv/
+env/
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Caché de pruebas
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Bases vectoriales generadas
+chroma_db/
+vectorstore/
+*.sqlite3
+
+# Registros generados
+registros/*
+!registros/.gitkeep
+
+# Resultados generados
+salidas/*
+!salidas/.gitkeep
+*.log
+
+# Configuración de editores
+.idea/
+.vscode/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos temporales
+*.tmp
+*.bak
