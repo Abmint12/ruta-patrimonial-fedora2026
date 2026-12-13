@@ -168,7 +168,7 @@ python main.py
 Los modelos se centralizan en `modelos.py` para facilitar su reutilización en los distintos componentes.
 
 - **LLM:** `gemini-3.1-flash-lite`
-- **Embeddings:** `gemini-embedding-2-preview`
+- **Embeddings:** `gemini-embedding-2`, [versión estable a la que Google redirige el identificador de las prácticas](https://ai.google.dev/gemini-api/docs/deprecations#embedding-deprecated-models).
 
 Las credenciales se cargan desde `config.py` mediante variables de entorno.
 
@@ -204,33 +204,93 @@ El repositorio utiliza una estrategia de trabajo colaborativo:
 | Integrante | Responsabilidad |
 |---|---|
 | Zambrano Luis | Coordinación, orquestador e integración. |
-| Jair Rodriguez| Agentes RAG y embeddings. |
+| Jair Rodriguez Guzman | Agentes RAG y embeddings. |
 | Carlos Franco | Algoritmos de rutas y optimización. |
 | Javier Sancan | Agente multimodal, acciones y pruebas. |
 
 ---
 
-## 📚 Decisiones de diseño *(completar con resultados reales)*
+## 📚 Agentes RAG y embeddings
 
-### Chunking
-- **Normativa:** un chunk por sección numerada de cada `.txt`; metadata `archivo`, `seccion`, `titulo` (para citar la sección).
-- **Lugares:** un chunk por ficha; se embebe Nombre + Categoría + Descripción; `lat`, `lon`, `horario`, `mascotas` van en la metadata.
+### Cómo probar solo RAG
 
-### `top_k`
-| top_k | Colección | Resultado observado |
+Desde la raíz, con el entorno activado y las dependencias instaladas, estas dos pruebas funcionan sin clave de API y usan colecciones temporales de Chroma.
+
+```bash
+python -m unittest -v pruebas.test_rag
+python -m pruebas.demo_rag --local
+```
+
+Para usar Gemini, crea una clave en [Google AI Studio](https://aistudio.google.com/apikey) y guárdala en `GOOGLE_API_KEY` en el archivo `.env` de la raíz. Ambos agentes usan la misma clave. Primero comprueba el acceso a los dos modelos con una consulta breve a cada uno.
+
+```bash
+python -m pruebas.demo_rag --verificar-api
+```
+
+Si aparecen dos mensajes `[OK]`, ejecuta `python -m pruebas.demo_rag` para indexar los textos, comparar `top_k` y probar Normativa y Lugares. Ambos comandos consumen cuota. También puedes abrir [02 · Normativa](notebooks/02_rag_normativa.ipynb) y [03 · Lugares](notebooks/03_rag_lugares.ipynb).
+
+[El adaptador de Gemini Embedding 2](embeddings/gemini.py) implementa la interfaz de LangChain con el SDK de Google. Sigue el [formato de búsqueda de Google](https://ai.google.dev/gemini-api/docs/embeddings#task-types-embeddings-2) para indicar la tarea en el texto y envía cada documento del lote por separado para obtener un vector por documento.
+
+### Qué se guarda en Chroma
+
+| Colección | Unidad de búsqueda | Metadatos y uso |
 |---|---|---|
-| _por completar_ | | |
-| _por completar_ | | |
+| [Normativa](embeddings/vectorstore_normativa.py) | 18 secciones numeradas de los dos archivos de `base_conocimiento/` | Archivo, número, título e ID. Distinguen la sección 4 de precios de la sección 4 de fotografías. |
+| [Lugares](embeddings/vectorstore_lugares.py) | 117 fichas del Geoportal, una por lugar. Se indexan nombre, categoría y descripción. | ID, nombre, categoría, descripción, parroquia, dirección, horario, mascotas y coordenadas numéricas. Las coordenadas quedan fuera del texto embebido. |
+
+Ambas colecciones usan distancia coseno. Para las 42 fichas del Centro Histórico también se guarda un vector auxiliar de la descripción en los metadatos de la misma ficha. Así se calcula el interés que pide la sección 5 de la guía sin que el nombre y la categoría influyan en el puntaje. La indexación inicial procesa 177 textos. Los índices se reutilizan en `chroma_db/` y se reconstruyen cuando cambian los datos, el modelo o el prefijo de los documentos.
+
+### Integración con el orquestador
+
+Las dos funciones devuelven herramientas de LangChain. Cada llamada entrega una cadena JSON según los [contratos del equipo](docs/CONTRATOS.md).
+
+```python
+import json
+from agentes.agente_normativa import crear_agente_normativa
+from agentes.agente_lugares import crear_agente_lugares
+
+normativa = crear_agente_normativa()
+lugares = crear_agente_lugares()
+
+regla = json.loads(normativa.invoke({"pregunta": "¿Puedo usar flash dentro de la iglesia?"}))
+plaza = json.loads(lugares.invoke({"nombre": "Plaza Grande"}))
+visitas = json.loads(lugares.invoke({
+    "gustos": "historia colonial, arte religioso y comida típica",
+    "excluir": ["teatros"],
+    "limite": 10,
+}))
+```
+
+- **Normativa** recupera tres secciones. El [prompt del lector](agentes/agente_normativa.py) pide a Gemini seleccionar los enunciados que justifican la respuesta. Con `temperature=0` se busca una selección consistente. Python copia cada enunciado y añade archivo y sección. Sin evidencia o con referencias inválidas, `texto` vale «No tengo esa información». Un fallo técnico devuelve `ok=false`.
+- **Lugares** devuelve `inicio` para una ubicación confirmada. Ante varias coincidencias ofrece `opciones` con nombre, parroquia e ID. Tras la aclaración se puede enviar el ID en `nombre`. Si el lugar está ausente, informa que carece de datos.
+- **Recomendaciones** ordena por similitud coseno y descarta valores inferiores a 0,35. El límite predeterminado es 5 y admite hasta 10. Solo `candidatos` se entrega a Rutas. Las fichas relevantes sin duración definida quedan en `sin_duracion`. El horario se conserva en texto original. La herramienta de rutas verifica aperturas y calcula los trayectos.
+- **Para evaluar una ficha concreta** como la Compañía de Jesús, se envían `nombre` y `gustos`. Con `movilidad_reducida=True` se excluyen referencias a La Ronda y San Juan en nombre o dirección. Este filtro no evalúa pendientes del grafo.
+
+### Comparación de `top_k` en normativa
+
+El [experimento](pruebas/demo_rag.py) mide cuántas de ocho preguntas recuperan el archivo y la sección esperados entre los primeros `k` resultados. El control local usa vectores binarios de presencia de palabras de más de tres caracteres, sin tildes. La prueba semántica usa `gemini-embedding-2` con las mismas preguntas.
+
+| `top_k` | Control local | Gemini Embedding 2 |
+|---|---|---|
+| 1 | 5/8 | 8/8 |
+| 3 | 8/8 | 8/8 |
+
+Con `top_k=3`, el control local también recuperó las secciones de accesibilidad, vestimenta y duración de una visita. Normativa mantiene ese valor para que el lector pueda consultar hasta tres secciones. Con Gemini, la sección esperada apareció en primer lugar en los ocho casos. Estas cifras miden la recuperación de fuentes de Normativa.
+
+El grafo se procesa fuera del LLM. Como estimación de escala, a cuatro caracteres por token, las fichas completas sumarían unos 13 770 tokens y el GraphML unos 2 283 775. El conteo exacto depende del tokenizador.
+
+### Fallos de búsqueda y mitigación
+
+En la prueba local, buscar «San Francisco» con un solo resultado devolvió el mercado. También existen un convento y un museo con ese nombre. [Lugares](agentes/agente_lugares.py) ofrece las tres fichas y pide aclaración. Para descripciones libres, pide confirmar las sugerencias respaldadas por la ficha y agrupa las que están a 0,03 o menos de la mejor distancia. La búsqueda también reconoce «Plaza de la Independencia» a partir de la descripción de Plaza Grande y corrige «Mueso» en la búsqueda de Yaku sin editar las fichas.
+
+## Decisiones de diseño del resto del sistema
 
 ### Prompts
 - System prompt del orquestador: rol, tarea, formato, restricciones. _(enlazar al archivo)_
 - Few Shot para convertir horarios de texto libre a JSON. _(enlazar al archivo)_
 
-### Tokens, modelo y costo
-_Por qué no se envían todas las fichas ni el grafo al LLM (cifras), justificación de `temperature=0` y costo estimado por conversación._
-
-### Fallo de la búsqueda semántica
-_Caso (nombre popular o error de escritura), qué pasó y cómo se mitigó._
+### Modelo y costo
+_Justificación del modelo y costo estimado por conversación._
 
 ---
 
