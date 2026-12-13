@@ -1,9 +1,8 @@
-from config import GOOGLE_API_KEY
+from google import genai
+from langchain_google_genai import ChatGoogleGenerativeAI
 
-from langchain_google_genai import (
-    ChatGoogleGenerativeAI,
-    GoogleGenerativeAIEmbeddings
-)
+from config import GOOGLE_API_KEY
+from embeddings.gemini import GeminiEmbedding2
 
 # Modelo de lenguaje
 llm = ChatGoogleGenerativeAI(
@@ -13,7 +12,4 @@ llm = ChatGoogleGenerativeAI(
 )
 
 # Modelo de embeddings
-embeddings = GoogleGenerativeAIEmbeddings(
-    model="gemini-embedding-2-preview",
-    google_api_key=GOOGLE_API_KEY
-)
+embeddings = GeminiEmbedding2(genai.Client(api_key=GOOGLE_API_KEY))
