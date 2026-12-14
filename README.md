@@ -370,6 +370,7 @@ Los itinerarios deberán considerar los intereses del visitante, el tiempo dispo
 
 ## 🎥 Video de demostración
 Enlace Drive: https://drive.google.com/file/d/1B8sVUBMfQKs-kFtt6D2eJ_i-C4YK1Gtq/view?usp=sharing
+
 Enlace Youtube: https://youtu.be/D0umjV4V4Uw?si=pQUo7V8sQvK2qogz
 
 ---
