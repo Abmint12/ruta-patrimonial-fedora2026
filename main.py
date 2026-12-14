@@ -1,4 +1,3 @@
-
 """
 Proyecto: Ruta Patrimonial – Quito
 Equipo: Fedora 2026
@@ -6,6 +5,7 @@ Equipo: Fedora 2026
 Archivo principal de ejecución del sistema multiagente.
 """
 
+from agentes.utilidades import extraer_texto
 from config import GOOGLE_API_KEY
 
 
@@ -28,14 +28,14 @@ def iniciar_sistema():
 
     verificar_configuracion()
 
-    # Importar el orquestador cuando esté implementado
     try:
         from agentes.agente_principal import crear_agente
 
         agente = crear_agente()
 
         print("\nSistema multiagente iniciado.")
-        print("Escribe 'salir' para finalizar.\n")
+        print("Escribe 'salir' para finalizar.")
+        print("Para analizar una foto, escribe su ruta: imagenes/placa_compania_de_jesus.png\n")
 
         thread_id = "visitante_001"
 
@@ -60,17 +60,13 @@ def iniciar_sistema():
                 )
 
                 mensaje = respuesta["messages"][-1]
-                print(f"\nRuta Patrimonial: {mensaje.content}\n")
+                print(f"\nRuta Patrimonial: {extraer_texto(mensaje.content)}\n")
 
             except Exception as error:
                 print(f"\nError al procesar la consulta: {error}\n")
 
-    except ImportError:
-        print(
-            "\nEl orquestador todavía no está implementado."
-            "\nDesarrolla agentes/agente_principal.py "
-            "con la función crear_agente()."
-        )
+    except NotImplementedError:
+        print("\nEl orquestador todavía no está implementado.")
 
 
 if __name__ == "__main__":

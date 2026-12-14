@@ -2,6 +2,7 @@ langchain>=1.0
 langgraph
 langchain-core
 langchain-google-genai
+google-genai>=3.7.0
 langchain-chroma
 chromadb
 osmnx
@@ -10,3 +11,7 @@ folium
 pillow
 numpy
 python-dotenv
+pandas
+httpx
+python-dotenv
+scikit-learn
