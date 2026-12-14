@@ -181,7 +181,7 @@ def convertir_horario(texto):
     h1, m1, h2, m2 = map(int, horas[0])
 
     if h1 > 23 or h2 > 23 or m1 > 59 or m2 > 59:
-        return Nonse
+        return None
 
     apertura = f"{h1:02d}:{m1:02d}"
     cierre = f"{h2:02d}:{m2:02d}"
