@@ -175,12 +175,13 @@ def convertir_horario(texto):
 
     # Por seguridad, no interpreta automáticamente varios intervalos.
     if len(horas) != 1:
-        return None
+        from .horarios_texto import convertir_horario_multiple
+        return convertir_horario_multiple(texto)
 
     h1, m1, h2, m2 = map(int, horas[0])
 
     if h1 > 23 or h2 > 23 or m1 > 59 or m2 > 59:
-        return None
+        return Nonse
 
     apertura = f"{h1:02d}:{m1:02d}"
     cierre = f"{h2:02d}:{m2:02d}"

@@ -6,7 +6,9 @@ from langchain_core.tools import tool
 
 from .dijkstra import cargar_grafo, matriz_tiempos
 from .orienteering import comparar
-from .horarios import obtener_hora_entrada
+from .cargar_atractivos import convertir_horario
+from .horarios import DIAS_SEMANA, obtener_hora_entrada
+
 from .reglas_guia import (
     UMBRAL_INTERES,
     DURACION_MIN,
@@ -18,7 +20,6 @@ from .reglas_guia import (
     PANECILLO_TAXI_USD,
     PANECILLO_DESDE,
 )
-
 
 # Coordenadas de la Plaza de Santo Domingo.
 SANTO_DOMINGO_LAT = -0.223559
@@ -323,6 +324,10 @@ def planificar_itinerario(
         nuevo["duracion_min"] = duracion
         nuevo["tipo"] = tipo
 
+        # La tool de Lugares entrega `horario` (texto de la ficha); aquí se estructura.
+        if not nuevo.get("horarios") and nuevo.get("horario"):
+            nuevo["horarios"] = convertir_horario(nuevo["horario"])
+
         nuevo.setdefault(
             "costo_entrada_usd",
             COSTO_ENTRADA_USD.get(tipo, 0.0)
@@ -550,7 +555,7 @@ def planificar_itinerario(
     # Construir el resultado.
     lineas = [
         "ITINERARIO TURÍSTICO",
-        f"Fecha: {fecha} ({fecha_obj.strftime('%A')})",
+        f"Fecha: {fecha} ({DIAS_SEMANA[fecha_obj.weekday()]})",
         f"Hora de inicio: {hora_obj.strftime('%H:%M')}",
         f"Punto de partida: {inicio.get('nombre', 'Punto de inicio')}",
         "",

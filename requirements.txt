@@ -11,3 +11,7 @@ folium
 pillow
 numpy
 python-dotenv
+pandas
+httpx
+python-dotenv
+scikit-learn
