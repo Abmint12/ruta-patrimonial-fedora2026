@@ -28,7 +28,28 @@ def generar_mapa_html(paradas: list[dict], inicio: dict | None = None,
     if inicio and "lat" in inicio and "lon" in inicio:
         puntos.append((float(inicio["lat"]), float(inicio["lon"])))
     puntos += [(p["lat"], p["lon"]) for p in validas]
-    mapa = folium.Map(location=puntos[0], zoom_start=16, tiles="OpenStreetMap")
+    # Crear mapa con OpenStreetMap
+    mapa = folium.Map(
+        location=puntos[0],
+        zoom_start=16,
+        tiles=None,
+        control_scale=True
+    )
+
+    # Capa oficial de OpenStreetMap
+    folium.TileLayer(
+        tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        attr='© OpenStreetMap contributors',
+        name="OpenStreetMap",
+        overlay=False,
+        control=True,
+        show=True,
+        **{"referrerPolicy": "strict-origin"}
+    ).add_to(mapa)
+
+    # Control de capas
+    folium.LayerControl().add_to(mapa)
+
 
     if inicio and "lat" in inicio and "lon" in inicio:
         folium.Marker(puntos[0], tooltip=f"Inicio: {inicio.get('nombre', 'Punto de inicio')}",
