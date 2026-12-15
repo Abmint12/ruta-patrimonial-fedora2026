@@ -6,7 +6,7 @@ from langchain_core.tools import tool
 
 from .dijkstra import cargar_grafo, matriz_tiempos
 from .orienteering import comparar
-from .cargar_atractivos import convertir_horario
+from .cargar_atractivos import clasificar_tipo, convertir_horario
 from .horarios import DIAS_SEMANA, obtener_hora_entrada
 
 from .reglas_guia import (
@@ -280,14 +280,19 @@ def planificar_itinerario(
         try:
             lat = float(candidato["lat"])
             lon = float(candidato["lon"])
-            interes = float(candidato["interes"])
+            # Un lugar pedido por nombre (o por foto) llega sin `interes`:
+            # el turista lo eligió, así que vale el máximo.
+            interes = float(candidato.get("interes", 1.0))
         except (KeyError, ValueError, TypeError):
             descartados.append(
                 f"{nombre}: faltan coordenadas o interés válido."
             )
             continue
 
-        tipo = candidato.get("tipo")
+        # La ficha localizada por nombre no trae `tipo`: se deduce del nombre.
+        tipo = candidato.get("tipo") or clasificar_tipo(
+            nombre, candidato.get("descripcion", "")
+        )
 
         if tipo not in tipos_validos:
             descartados.append(
