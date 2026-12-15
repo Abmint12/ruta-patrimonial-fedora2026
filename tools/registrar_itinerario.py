@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 
 from langchain_core.tools import tool
 
 from tools.reglas_guia import CAMPOS_RESERVA
+from tools.sesion import MENSAJES_TURISTA, ULTIMO_PLAN
 
 # Guía operativa, sección 9 (fuente única: tools/reglas_guia.py)
 CAMPOS_OBLIGATORIOS = CAMPOS_RESERVA
@@ -28,6 +30,50 @@ def _lugar_con_hora(x) -> str | None:
         return x.strip()
     return None
 
+_NUMEROS = {1: "una?|uno", 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco",
+            6: "seis", 7: "siete", 8: "ocho", 9: "nueve", 10: "diez"}
+
+
+def _normal(texto: str) -> str:
+    texto = unicodedata.normalize("NFD", str(texto).lower())
+    return "".join(c for c in texto if unicodedata.category(c) != "Mn")
+
+
+def _personas_dichas(n, mensajes: list[str]) -> bool:
+    """True solo si el turista escribió el número de personas (el LLM no puede suponerlo)."""
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        return False
+    num = rf"(?:{n}|{_NUMEROS.get(n, str(n))})"
+    patrones = [
+        rf"\b{num}\s+(?:personas?|adultos?|turistas?|viajeros?)\b",
+        rf"\bsomos\s+{num}\b",
+        rf"^\s*{num}\s*\.?\s*$",                     # respuesta corta: "2"
+    ]
+    if n == 1:
+        patrones.append(r"\b(?:solo yo|voy sol[oa]|una persona|yo solo|yo sola)\b")
+    return any(re.search(p, _normal(m)) for m in mensajes for p in patrones)
+
+
+def _controles_conversacion(datos: dict, faltantes: list[str]) -> None:
+    """Solo con main.py en marcha: los datos deben venir del turista y del planificador."""
+    if not MENSAJES_TURISTA:
+        return
+    if "num_personas" not in faltantes and not _personas_dichas(datos.get("num_personas"), MENSAJES_TURISTA):
+        faltantes.append("num_personas")
+    nombre = _normal(datos.get("nombre_turista", ""))
+    if "nombre_turista" not in faltantes and nombre not in _normal(" ".join(MENSAJES_TURISTA)):
+        faltantes.append("nombre_turista")
+    if not ULTIMO_PLAN:
+        faltantes.append("itinerario_calculado")      # no se usó planificar_itinerario
+    elif "lugares_en_orden" not in faltantes:
+        planificados = {_normal(x) for x in ULTIMO_PLAN["lugares"]}
+        for x in datos["lugares_en_orden"]:
+            lugar = _normal(_lugar_con_hora(x).split(" ", 1)[1])
+            if lugar not in planificados and lugar != _normal(datos.get("punto_inicio", "")):
+                faltantes.append("lugares_en_orden")  # lugar que no salió del planificador
+                break
 
 def validar(datos: dict) -> list[str]:
     """Sistema de control: lista de campos que faltan o no son válidos."""
@@ -58,6 +104,7 @@ def validar(datos: dict) -> list[str]:
                 faltantes.append("costo_total_entradas_usd")
         except (TypeError, ValueError):
             faltantes.append("costo_total_entradas_usd")
+    _controles_conversacion(datos, faltantes)
     return list(dict.fromkeys(faltantes))
 
 

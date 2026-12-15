@@ -8,6 +8,7 @@ from .dijkstra import cargar_grafo, matriz_tiempos
 from .orienteering import comparar
 from .cargar_atractivos import clasificar_tipo, convertir_horario
 from .horarios import DIAS_SEMANA, obtener_hora_entrada
+from .sesion import ULTIMO_PLAN
 
 from .reglas_guia import (
     UMBRAL_INTERES,
@@ -611,6 +612,13 @@ def planificar_itinerario(
 
     costo_taxi = recorrido["costo_taxi"]
     costo_total = costo_entradas + costo_taxi
+
+    # Se guarda el plan real para que la reserva no acepte un itinerario inventado.
+    ULTIMO_PLAN.clear()
+    ULTIMO_PLAN.update(
+        fecha=fecha,
+        lugares=[p["nombre"] for p in recorrido["pasos"] if p["tipo"] == "visita"],
+    )
 
     lineas.extend([
         "",

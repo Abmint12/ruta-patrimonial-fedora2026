@@ -7,6 +7,7 @@ Archivo principal de ejecución del sistema multiagente.
 
 from agentes.utilidades import extraer_texto
 from config import GOOGLE_API_KEY
+from tools.sesion import MENSAJES_TURISTA
 
 
 def verificar_configuracion():
@@ -49,6 +50,9 @@ def iniciar_sistema():
             if not pregunta:
                 continue
 
+            # Lo que escribe el turista lo guarda el código, no el LLM (control de la reserva).
+            MENSAJES_TURISTA.append(pregunta)
+
             try:
                 respuesta = agente.invoke(
                     {"messages": [{"role": "user", "content": pregunta}]},
@@ -58,6 +62,11 @@ def iniciar_sistema():
                         }
                     }
                 )
+
+                # Depuración: qué herramientas llamó el agente en este turno.
+                for m in respuesta["messages"]:
+                    for llamada in getattr(m, "tool_calls", None) or []:
+                        print(f"   [herramienta] {llamada['name']}")
 
                 mensaje = respuesta["messages"][-1]
                 print(f"\nRuta Patrimonial: {extraer_texto(mensaje.content)}\n")
