@@ -9,6 +9,26 @@ from langchain_core.tools import tool
 RAIZ = Path(__file__).resolve().parent.parent
 RUTA_MAPA = RAIZ / "salidas" / "mapa_itinerario.html"
 
+SANTO_DOMINGO = (-0.223559, -78.512862)   # el taxi al Panecillo sale de aquí (guía, sección 7)
+
+
+def _camino_a_pie(G, a, b):
+    """Puntos (lat, lon) por las calles del grafo peatonal entre a y b (Dijkstra)."""
+    import networkx as nx
+    import osmnx as ox
+
+    n1 = ox.distance.nearest_nodes(G, X=a[1], Y=a[0])
+    n2 = ox.distance.nearest_nodes(G, X=b[1], Y=b[0])
+    try:
+        nodos = nx.shortest_path(G, n1, n2, weight="length")
+    except nx.NetworkXNoPath:
+        return [a, b]
+    return [a] + [(G.nodes[n]["y"], G.nodes[n]["x"]) for n in nodos] + [b]
+
+
+def _es_panecillo(punto: dict) -> bool:
+    return "panecillo" in str(punto.get("nombre", "")).lower()
+
 
 def generar_mapa_html(paradas: list[dict], inicio: dict | None = None,
                       titulo: str = "Itinerario – Ruta Patrimonial", ruta_salida=None) -> dict:
@@ -45,7 +65,23 @@ def generar_mapa_html(paradas: list[dict], inicio: dict | None = None,
                                      f'width:26px;height:26px;line-height:26px;text-align:center;'
                                      f'font-weight:bold">{n}</div>'),
         ).add_to(mapa)
-    folium.PolyLine(puntos, weight=4, opacity=0.8).add_to(mapa)   # líneas rectas entre paradas
+    # Tramos por calles (no en línea recta). Al Panecillo se sube en taxi desde Santo Domingo.
+    from tools.dijkstra import cargar_grafo
+
+    G = cargar_grafo()
+    recorrido = ([inicio] if inicio and "lat" in inicio and "lon" in inicio else []) + validas
+    for a, b in zip(recorrido, recorrido[1:]):
+        pa, pb = (float(a["lat"]), float(a["lon"])), (float(b["lat"]), float(b["lon"]))
+        if _es_panecillo(b):
+            folium.PolyLine(_camino_a_pie(G, pa, SANTO_DOMINGO), weight=4, opacity=0.8).add_to(mapa)
+            folium.PolyLine([SANTO_DOMINGO, pb], weight=4, color="orange", dash_array="8",
+                            tooltip="Taxi").add_to(mapa)
+        elif _es_panecillo(a):
+            folium.PolyLine([pa, SANTO_DOMINGO], weight=4, color="orange", dash_array="8",
+                            tooltip="Taxi").add_to(mapa)
+            folium.PolyLine(_camino_a_pie(G, SANTO_DOMINGO, pb), weight=4, opacity=0.8).add_to(mapa)
+        else:
+            folium.PolyLine(_camino_a_pie(G, pa, pb), weight=4, opacity=0.8).add_to(mapa)
     mapa.get_root().html.add_child(folium.Element(f"<h3 style='margin:8px'>{titulo}</h3>"))
 
     destino = Path(ruta_salida) if ruta_salida else RUTA_MAPA
